@@ -1,0 +1,16 @@
+[Unit]
+Description=Bridge Windows OpenSSH Agent to WSL2 via Socat and npiperelay
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+Environment=SSH_AUTH_SOCK=%t/ssh-agent.socket
+ExecStartPre=/usr/bin/rm -f %t/ssh-agent.socket
+ExecStart=/usr/bin/socat UNIX-LISTEN:%t/ssh-agent.socket,fork,umask=0077 EXEC:"/mnt/c/Users/d_mas/AppData/Local/Microsoft/WinGet/Packages/albertony.npiperelay_Microsoft.Winget.Source_8wekyb3d8bbwe/npiperelay.exe -ei -s //./pipe/openssh-ssh-agent",nofork
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
